@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CT Color Swatches Demo — BigCommerce Category Page</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ── Reset & Base ─────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #f8f8f6;
+            --surface: #ffffff;
+            --border: #e8e8e8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b6b6b;
+            --text-muted: #aaa;
+            --accent: #1a1a1a;
+            --accent-hover: #333;
+            --swatch-size: 22px;
+            --radius: 4px;
+            --card-radius: 6px;
+            --transition: 0.18s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* ── Top Bar ──────────────────────────────────────────── */
+        .topbar {
+            background: var(--accent);
+            color: #fff;
+            text-align: center;
+            padding: 9px 16px;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+            font-weight: 500;
+        }
+
+        /* ── Header ───────────────────────────────────────────── */
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+        }
+
+        .logo span { color: #888; font-weight: 300; }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            margin-left: 28px;
+            transition: color var(--transition);
+        }
+
+        nav a:hover { color: var(--text-primary); }
+        nav a.active { color: var(--text-primary); border-bottom: 2px solid var(--text-primary); padding-bottom: 2px; }
+
+        /* ── Breadcrumb ────────────────────────────────────────── */
+        .breadcrumb {
+            padding: 16px 40px 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb a { color: var(--text-muted); text-decoration: none; }
+        .breadcrumb a:hover { color: var(--text-primary); }
+        .breadcrumb span { margin: 0 6px; }
+
+        /* ── Page Layout ───────────────────────────────────────── */
+        .page-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 40px 60px;
+        }
+
+        .category-header {
+            padding: 28px 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 32px;
+        }
+
+        .category-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .category-header p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .sort-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .sort-bar select {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 6px 12px;
+            font-size: 13px;
+            font-family: inherit;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        /* ── API badge ─────────────────────────────────────────── */
+        .api-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 99px;
+            margin-bottom: 20px;
+        }
+
+        .api-badge .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.85); }
+        }
+
+        /* ── Product Grid ──────────────────────────────────────── */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 720px)  { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        /* ── Product Card ──────────────────────────────────────── */
+        .card {
+            background: var(--surface);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: box-shadow var(--transition), transform var(--transition);
+            position: relative;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+            transform: translateY(-2px);
+        }
+
+        /* Image */
+        .card-figure {
+            position: relative;
+            aspect-ratio: 3/4;
+            overflow: hidden;
+            background: #f3f3f1;
+        }
+
+        .card-figure img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease, opacity 0.25s ease;
+            display: block;
+        }
+
+        .card:hover .card-figure img { transform: scale(1.04); }
+
+        /* Badge */
+        .badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            padding: 3px 8px;
+            border-radius: 2px;
+            z-index: 2;
+        }
+
+        .badge.sale { background: #dc2626; }
+        .badge.new  { background: #2563eb; }
+
+        /* Quick view hover overlay */
+        .card-overlay {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            transform: translateY(100%);
+            transition: transform 0.22s ease;
+        }
+
+        .card:hover .card-overlay { transform: translateY(0); }
+
+        .btn-quickview {
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            transition: background var(--transition);
+            width: 100%;
+        }
+
+        .btn-quickview:hover { background: var(--accent-hover); }
+
+        /* Card body */
+        .card-body {
+            padding: 14px 14px 16px;
+        }
+
+        .card-brand {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .card-title {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .card-price {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-price .old-price {
+            font-weight: 400;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            font-size: 12px;
+        }
+
+        .card-price .sale-price { color: #dc2626; }
+
+        /* ── CT Swatches ───────────────────────────────────────── */
+        .ct-swatches-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            min-height: 30px;
+            padding: 2px 0 4px;
+        }
+
+        .ct-swatches-loading {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .ct-swatches-loading::before {
+            content: '';
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border: 2px solid #ddd;
+            border-top-color: #999;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .ct-swatch {
+            display: inline-block;
+            width: var(--swatch-size);
+            height: var(--swatch-size);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            outline: 1.5px solid rgba(0,0,0,0.13);
+            outline-offset: 0;
+            transition: transform var(--transition), border-color var(--transition), outline var(--transition);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .ct-swatch:hover,
+        .ct-swatch:focus {
+            transform: scale(1.22);
+            outline: 1.5px solid #555;
+            outline-offset: 1px;
+        }
+
+        .ct-swatch.is-active {
+            border-color: #000;
+            outline: 2px solid #000;
+            outline-offset: 2px;
+            transform: scale(1.12);
+        }
+
+        /* Tooltip */
+        .ct-swatch-tooltip {
+            position: absolute;
+            bottom: calc(100% + 7px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.78);
+            color: #fff;
+            font-size: 10px;
+            white-space: nowrap;
+            padding: 3px 7px;
+            border-radius: 3px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            z-index: 20;
+        }
+
+        .ct-swatch-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .ct-swatch-wrap:hover .ct-swatch-tooltip { opacity: 1; }
+
+        /* Swatch count label */
+        .ct-swatch-more {
+            font-size: 10.5px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-left: 2px;
+        }
+
+        /* ── Image fade transition ─────────────────────────────── */
+        .card-figure img.fade {
+            opacity: 0.4;
+        }
+
+        /* ── Footer info bar ───────────────────────────────────── */
+        .info-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px 28px;
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+        }
+
+        .info-bar h3 {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .info-bar code {
+            font-size: 11.5px;
+            background: #f3f3f1;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #b45309;
+            font-family: 'Courier New', monospace;
+        }
+
+        .info-bar ul {
+            list-style: none;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 2;
+        }
+
+        .info-bar ul li::before {
+            content: '✓ ';
+            color: #22c55e;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    🛍 Coalition Technologies Test — BigCommerce Cornerstone Color Swatches Demo
+</div>
+
+<header>
+    <div class="logo">ct<span>test</span> store</div>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#" class="active">Shop All</a>
+        <a href="#">Tops</a>
+        <a href="#">Bottoms</a>
+        <a href="#">Accessories</a>
+    </nav>
+</header>
+
+<div class="page-wrap">
+    <div class="breadcrumb">
+        <a href="#">Home</a><span>/</span><strong>Shop All</strong>
+    </div>
+
+    <div class="category-header">
+        <div>
+            <h1>Shop All</h1>
+            <p>8 products · Color swatches loaded via <code style="font-size:12px;background:#f3f3f1;padding:1px 5px;border-radius:3px;color:#b45309;font-family:monospace">utils.api.product.getById</code></p>
+        </div>
+        <div class="sort-bar">
+            Sort by:
+            <select><option>Featured</option><option>Price: Low–High</option><option>Newest</option></select>
+        </div>
+    </div>
+
+    <div class="api-badge">
+        <span class="dot"></span>
+        stencil-utils active — swatches loaded via AJAX (simulated)
+    </div>
+
+    <div class="product-grid" id="product-grid">
+        <!-- Cards injected by JS -->
+    </div>
+
+    <!-- Info bar -->
+    <div class="info-bar">
+        <div>
+            <h3>API Method Used</h3>
+            <ul>
+                <li><code>utils.api.product.getById</code></li>
+                <li>Staggered 80ms per request</li>
+                <li>Template: <code>ct-color-swatches.html</code></li>
+                <li>Re-runs after faceted search</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Files Modified</h3>
+            <ul>
+                <li>templates/components/products/card.html</li>
+                <li>assets/js/theme/category.js</li>
+                <li>assets/scss/theme.scss</li>
+                <li>templates/components/products/ct-color-swatches.html</li>
+                <li>assets/scss/theme/ct-swatches.scss</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Swatch Features</h3>
+            <ul>
+                <li>Circular colour swatches</li>
+                <li>Hover tooltip with colour name</li>
+                <li>Active ring on selection</li>
+                <li>Card image updates on click</li>
+                <li>Keyboard accessible (Tab / Enter)</li>
+                <li>Graceful fallback if no swatches</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+// ================================================================
+// DEMO — Simulates stencil-utils utils.api.product.getById
+// In the real Cornerstone theme this data comes from BigCommerce
+// ================================================================
+
+const PRODUCTS = [
+    {
+        id: 101,
+        brand: 'ZARA',
+        name: 'Classic Linen Blazer',
+        price: '$89.00',
+        badge: null,
+        image: 'https://images.unsplash.com/photo-1594938298603-c8148c4b4057?w=500&q=80',
+        images: {
+            '#b45309': 'https://images.unsplash.com/photo-1594938298603-c8148c4b4057?w=500&q=80',
+            '#1e293b': 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&q=80',
+            '#d4b896': 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=80',
+        },
+        swatches: [
+            { id: 1, label: 'Camel', color: '#b45309' },
+            { id: 2, label: 'Midnight Navy', color: '#1e293b' },
+            { id: 3, label: 'Sand', color: '#d4b896' },
+        ],
+    },
+    {
+        id: 102,
+        brand: 'H&M',
+        name: 'Ribbed Knit Turtleneck',
+        price: '$34.99',
+        oldPrice: '$49.99',
+        badge: 'SALE',
+        image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=500&q=80',
+        images: {
+            '#dc2626': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80',
+            '#1d4ed8': 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=500&q=80',
+            '#166534': 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=500&q=80',
+            '#f1f5f9': 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=500&q=80',
+        },
+        swatches: [
+            { id: 4, label: 'Scarlet Red', color: '#dc2626' },
+            { id: 5, label: 'Royal Blue', color: '#1d4ed8' },
+            { id: 6, label: 'Forest Green', color: '#166534' },
+            { id: 7, label: 'Off White', color: '#f1f5f9' },
+        ],
+    },
+    {
+        id: 103,
+        brand: 'MANGO',
+        name: 'Wide-Leg Linen Trousers',
+        price: '$65.00',
+        badge: 'NEW',
+        image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=500&q=80',
+        images: {
+            '#e5e7eb': 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=500&q=80',
+            '#1a1a1a': 'https://images.unsplash.com/photo-1475180098004-ca77a66827be?w=500&q=80',
+            '#7c3aed': 'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=500&q=80',
+        },
+        swatches: [
+            { id: 8, label: 'Light Grey', color: '#e5e7eb' },
+            { id: 9, label: 'Jet Black', color: '#1a1a1a' },
+            { id: 10, label: 'Violet', color: '#7c3aed' },
+        ],
+    },
+    {
+        id: 104,
+        brand: 'UNIQLO',
+        name: 'Oversized Fleece Hoodie',
+        price: '$49.90',
+        badge: null,
+        image: 'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=500&q=80',
+        images: {
+            '#f97316': 'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=500&q=80',
+            '#6b7280': 'https://images.unsplash.com/photo-1563630423918-b58f07336ac9?w=500&q=80',
+            '#92400e': 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&q=80',
+            '#be185d': 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&q=80',
+        },
+        swatches: [
+            { id: 11, label: 'Burnt Orange', color: '#f97316' },
+            { id: 12, label: 'Slate Grey', color: '#6b7280' },
+            { id: 13, label: 'Chocolate', color: '#92400e' },
+            { id: 14, label: 'Raspberry', color: '#be185d' },
+        ],
+    },
+    {
+        id: 105,
+        brand: 'COS',
+        name: 'Structured Cotton Shirt',
+        price: '$79.00',
+        badge: null,
+        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500&q=80',
+        images: {
+            '#ffffff': 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500&q=80',
+            '#bfdbfe': 'https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?w=500&q=80',
+            '#fde68a': 'https://images.unsplash.com/photo-1562572159-4efd90232a4d?w=500&q=80',
+        },
+        swatches: [
+            { id: 15, label: 'White', color: '#ffffff' },
+            { id: 16, label: 'Sky Blue', color: '#bfdbfe' },
+            { id: 17, label: 'Pale Yellow', color: '#fde68a' },
+        ],
+    },
+    {
+        id: 106,
+        brand: 'ARKET',
+        name: 'Merino Wool Cardigan',
+        price: '$129.00',
+        oldPrice: '$159.00',
+        badge: 'SALE',
+        image: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=500&q=80',
+        images: {
+            '#854d0e': 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=500&q=80',
+            '#065f46': 'https://images.unsplash.com/photo-1544966503-7cc5ac882d5e?w=500&q=80',
+            '#312e81': 'https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?w=500&q=80',
+        },
+        swatches: [
+            { id: 18, label: 'Amber', color: '#854d0e' },
+            { id: 19, label: 'Emerald', color: '#065f46' },
+            { id: 20, label: 'Indigo', color: '#312e81' },
+        ],
+    },
+    {
+        id: 107,
+        brand: 'WEEKDAY',
+        name: 'Barrel Fit Jeans',
+        price: '$59.95',
+        badge: 'NEW',
+        image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=500&q=80',
+        images: {
+            '#1e3a5f': 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=500&q=80',
+            '#475569': 'https://images.unsplash.com/photo-1582552938357-32b906df40cb?w=500&q=80',
+            '#1a1a1a': 'https://images.unsplash.com/photo-1542219550-37153d387c27?w=500&q=80',
+        },
+        swatches: [
+            { id: 21, label: 'Indigo Wash', color: '#1e3a5f' },
+            { id: 22, label: 'Mid Wash', color: '#475569' },
+            { id: 23, label: 'Black', color: '#1a1a1a' },
+        ],
+    },
+    {
+        id: 108,
+        brand: 'OTHER STORIES',
+        name: 'Slip Midi Dress',
+        price: '$95.00',
+        badge: null,
+        image: 'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?w=500&q=80',
+        images: {
+            '#fce7f3': 'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?w=500&q=80',
+            '#1c1c1e': 'https://images.unsplash.com/photo-1562157873-818bc0726f68?w=500&q=80',
+            '#d1fae5': 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&q=80',
+        },
+        swatches: [
+            { id: 24, label: 'Blush Pink', color: '#fce7f3' },
+            { id: 25, label: 'Onyx', color: '#1c1c1e' },
+            { id: 26, label: 'Mint', color: '#d1fae5' },
+        ],
+    },
+];
+
+// ── Simulate stencil-utils utils.api.product.getById ─────────────
+const utils = {
+    api: {
+        product: {
+            getById(productId, options, callback) {
+                // Simulate network delay (80-300ms like a real AJAX call)
+                const delay = 80 + Math.random() * 200;
+                setTimeout(() => {
+                    const product = PRODUCTS.find(p => p.id === productId);
+                    if (!product) {
+                        callback(new Error('Product not found'), null);
+                        return;
+                    }
+                    // Return rendered swatch HTML (what the HBS partial ct-color-swatches.html produces)
+                    const html = product.swatches.map(sw => `
+                        <div class="ct-swatch-wrap">
+                            <span
+                                class="ct-swatch"
+                                title="${sw.label}"
+                                data-swatch-id="${sw.id}"
+                                data-swatch-color="${sw.color}"
+                                style="background-color:${sw.color};${sw.color === '#ffffff' || sw.color === '#f1f5f9' ? 'outline:1.5px solid #ccc;' : ''}"
+                                role="button"
+                                tabindex="0"
+                                aria-label="${sw.label}"
+                            ></span>
+                            <div class="ct-swatch-tooltip">${sw.label}</div>
+                        </div>
+                    `).join('');
+                    callback(null, html, product);
+                }, delay);
+            }
+        }
+    }
+};
+
+// ── Render product grid ───────────────────────────────────────────
+function renderGrid() {
+    const grid = document.getElementById('product-grid');
+    grid.innerHTML = PRODUCTS.map(p => `
+        <article class="card" data-entity-id="${p.id}">
+            <figure class="card-figure">
+                ${p.badge ? `<div class="badge ${p.badge === 'SALE' ? 'sale' : 'new'}">${p.badge}</div>` : ''}
+                <img
+                    id="card-img-${p.id}"
+                    src="${p.image}"
+                    alt="${p.name}"
+                    loading="lazy"
+                >
+                <div class="card-overlay">
+                    <button class="btn-quickview">Quick View</button>
+                </div>
+            </figure>
+            <div class="card-body">
+                <div class="card-brand">${p.brand}</div>
+                <div class="card-title">${p.name}</div>
+                <div class="card-price">
+                    ${p.oldPrice ? `<span class="old-price">${p.oldPrice}</span> <span class="sale-price">${p.price}</span>` : p.price}
+                </div>
+                <!-- CT Swatches: injected by category.js via utils.api.product.getById -->
+                <div class="ct-swatches-container" data-ct-swatch-target="${p.id}">
+                    <span class="ct-swatches-loading">Loading colors…</span>
+                </div>
+            </div>
+        </article>
+    `).join('');
+}
+
+// ── initColorSwatches — mirrors category.js logic exactly ─────────
+function initColorSwatches() {
+    const BATCH_DELAY = 80;
+    const swatchContainers = document.querySelectorAll('[data-ct-swatch-target]');
+
+    swatchContainers.forEach((container, index) => {
+        const productId = parseInt(container.getAttribute('data-ct-swatch-target'), 10);
+        if (!productId) return;
+
+        setTimeout(() => {
+            fetchAndRenderSwatches(productId, container);
+        }, index * BATCH_DELAY);
+    });
+}
+
+function fetchAndRenderSwatches(productId, container) {
+    utils.api.product.getById(
+        productId,
+        { template: 'products/ct-color-swatches' },
+        (err, html, productData) => {
+            if (err || !html) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = html.trim();
+            if (productData && productData.swatches.length > 4) {
+                const extra = document.createElement('span');
+                extra.className = 'ct-swatch-more';
+                extra.textContent = `+${productData.swatches.length - 4}`;
+                container.appendChild(extra);
+            }
+            bindSwatchClicks(container, productId, productData);
+        }
+    );
+}
+
+function bindSwatchClicks(container, productId, productData) {
+    const swatches = container.querySelectorAll('.ct-swatch');
+
+    swatches.forEach(swatch => {
+        const handleSelect = () => {
+            swatches.forEach(s => s.classList.remove('is-active'));
+            swatch.classList.add('is-active');
+
+            const color = swatch.getAttribute('data-swatch-color');
+            updateCardImage(productId, color, productData);
+        };
+
+        swatch.addEventListener('click', handleSelect);
+        swatch.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleSelect();
+            }
+        });
+    });
+}
+
+function updateCardImage(productId, color, productData) {
+    const imgEl = document.getElementById(`card-img-${productId}`);
+    if (!imgEl || !productData) return;
+
+    const newSrc = productData.images[color];
+    if (newSrc && newSrc !== imgEl.src) {
+        imgEl.classList.add('fade');
+        setTimeout(() => {
+            imgEl.src = newSrc;
+            imgEl.onload = () => imgEl.classList.remove('fade');
+        }, 150);
+    }
+}
+
+// ── Boot ──────────────────────────────────────────────────────────
+renderGrid();
+initColorSwatches();
+</script>
+</body>
+</html>
